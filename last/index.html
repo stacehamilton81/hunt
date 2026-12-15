@@ -3,163 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>LAST STOP</title>
+<title>Wordle</title>
 <style>
-  :root{ --bg:#0a0a0f; --panel:#14141f; --line:#2b2b3d; --ink:#e8e6f2; --dim:#8a86a6;
-         --ok:#37d67a; --mid:#d9b44a; --bad:#2b2b3d; --acc:#b388ff; }
+  :root{
+    --bg:#ffffff; --ink:#1a1a1b; --line:#d3d6da;
+    --green:#6aaa64; --yellow:#c9b458; --gray:#787c7e;
+    --key:#d3d6da; --keyink:#1a1a1b;
+  }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%;-webkit-tap-highlight-color:transparent}
-  body{background:radial-gradient(circle at 50% 0%,#1a1230 0,#0a0a0f 60%);color:var(--ink);
-       font:16px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-       display:flex;flex-direction:column;align-items:center;justify-content:center;
-       padding:18px 14px 24px;min-height:100vh;user-select:none}
-  h1{font-size:clamp(20px,5vw,30px);margin:0;letter-spacing:.16em;text-transform:uppercase}
-  .sub{color:var(--dim);font-size:12.5px;letter-spacing:.1em;margin:4px 0 16px}
-  #grid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;margin-bottom:16px}
-  .row{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-  .tile{width:clamp(42px,11.4vw,56px);height:clamp(42px,11.4vw,56px);border:1.5px solid var(--line);
-        border-radius:8px;display:flex;align-items:center;justify-content:center;
-        font-size:clamp(20px,6vw,28px);font-weight:700;text-transform:uppercase;background:#0c0c15;
-        transition:background-color .25s,border-color .25s,color .25s}
-  .tile.filled{border-color:var(--acc)}
-  .tile.ok{background:var(--ok);border-color:var(--ok);color:#062b14}
-  .tile.mid{background:var(--mid);border-color:var(--mid);color:#2b2200}
-  .tile.no{background:var(--bad);border-color:var(--bad);color:#8a86a6}
-  .tile.pop{animation:pop .18s}
-  @keyframes pop{from{transform:scale(.88)}to{transform:scale(1)}}
-  #kb{display:flex;flex-direction:column;gap:6px;max-width:520px;width:100%}
-  #kb .krow{display:flex;justify-content:center;gap:5px}
-  .key{min-width:0;flex:1 1 0;height:44px;border-radius:8px;border:1px solid var(--line);background:#161624;
-       color:var(--ink);font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;
-       cursor:pointer;text-transform:uppercase;padding:0}
-  .key.wide{flex:1.6 1 0;font-size:12px}
-  .key.ok{background:var(--ok);border-color:var(--ok);color:#062b14}
-  .key.mid{background:var(--mid);border-color:var(--mid);color:#2b2200}
-  .key.no{background:#101018;border-color:#101018;color:#4c4a60}
-  .key:active{transform:translateY(1px)}
-  #msg{min-height:20px;font-size:13px;color:var(--bad);margin-bottom:10px;letter-spacing:.05em}
-  #out{display:none;text-align:center;margin-top:6px;padding:20px 22px;border:1px dashed var(--acc);border-radius:16px}
-  #out.show{display:block;animation:rise .4s}
-  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  #out .big{font-size:clamp(22px,5.4vw,30px);letter-spacing:.14em;color:var(--acc)}
-  #out .go{margin-top:8px;font-size:15px}
+  body{background:var(--bg);color:var(--ink);
+       font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+       display:flex;flex-direction:column;align-items:center;min-height:100vh;
+       user-select:none;touch-action:manipulation}
+  header{width:100%;border-bottom:1px solid var(--line);
+         display:flex;align-items:center;justify-content:center;position:relative;
+         height:49px;flex:0 0 auto}
+  header h1{font-size:30px;font-weight:700;letter-spacing:.02em;margin:0;
+            font-family:Georgia,"Times New Roman",serif}
+  main{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+       gap:14px;padding:12px 0 8px;width:100%;max-width:500px}
+  #board{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;padding-top:6px}
+  .row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  .tile{width:clamp(48px,15.5vw,62px);height:clamp(48px,15.5vw,62px);
+        border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+        font-size:clamp(26px,8vw,32px);font-weight:700;text-transform:uppercase;
+        background:#fff;color:#fff;line-height:1}
+  .tile.filled{border-color:#878a8c;color:var(--ink);animation:tpop .1s ease}
+  @keyframes tpop{50%{transform:scale(1.08)}}
+  .tile.rev{animation:flip .5s ease forwards}
+  @keyframes flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg)}55%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+  .tile.g{background:var(--green);border-color:var(--green)}
+  .tile.y{background:var(--yellow);border-color:var(--yellow)}
+  .tile.x{background:var(--gray);border-color:var(--gray)}
   .shake{animation:sh .3s}
-  @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  #kb{width:100%;padding:0 6px 4px;display:flex;flex-direction:column;gap:6px}
+  .krow{display:flex;justify-content:center;gap:5px}
+  .key{flex:1 1 0;min-width:0;height:58px;border:0;border-radius:4px;background:var(--key);color:var(--keyink);
+       font:700 13px/1 "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;cursor:pointer;
+       display:flex;align-items:center;justify-content:center;padding:0}
+  .key.wide{flex:1.5 1 0;font-size:11px;letter-spacing:.02em}
+  .key.g{background:var(--green);color:#fff}
+  .key.y{background:var(--yellow);color:#fff}
+  .key.x{background:var(--gray);color:#fff}
+  .key:active{filter:brightness(.95)}
+  #toast{position:fixed;left:50%;top:74px;transform:translate(-50%,-12px);background:#1a1a1b;color:#fff;
+         padding:10px 16px;border-radius:4px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;
+         transition:opacity .15s,transform .15s;z-index:10}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #end{display:none;text-align:center;margin-top:16px;padding:0 16px}
+  #end.on{display:block}
+  #end .w{font-size:22px;font-weight:700;letter-spacing:.14em}
+  #end .g{margin-top:6px;font-size:14px;color:#555}
+  @media (max-width:360px){ .key{height:48px;font-size:11px} }
 </style>
 </head>
 <body>
-  <h1>Last Stop</h1>
-  <div class="sub">six letters &nbsp;·&nbsp; six tries</div>
-  <div id="grid" aria-hidden="true"></div>
-  <div id="msg"></div>
+<header><h1>Wordle</h1></header>
+<main>
+  <div id="board" aria-label="wordle board"></div>
+  <div id="end"><div class="w" id="endw"></div><div class="g" id="endg"></div></div>
   <div id="kb"></div>
-  <div id="out">
-    <div class="big" id="outword"></div>
-    <div class="go" id="outgo"></div>
-  </div>
+</main>
+<div id="toast"></div>
 
 <script>
-const ANSWER = "GARAGE";
-const LEN = 6, MAX = 6;
-let rows = [], cur = 0, guesses = [], done = false;
+const ANSWER = "PANEL";
+const LEN = 5, MAX = 6;
+let cur = 0, buff = "", done = false;
+const guesses = [];
 
-const grid = document.getElementById("grid");
+const board = document.getElementById("board");
+const rows = [];
 for(let r=0;r<MAX;r++){
-  const row = document.createElement("div"); row.className = "row";
-  const tiles = [];
-  for(let c=0;c<LEN;c++){
-    const t = document.createElement("div"); t.className = "tile"; row.appendChild(t); tiles.push(t);
-  }
-  rows.push(tiles); grid.appendChild(row);
+  const row = document.createElement("div"); row.className="row";
+  const tiles=[];
+  for(let c=0;c<LEN;c++){ const t=document.createElement("div"); t.className="tile"; row.appendChild(t); tiles.push(t); }
+  rows.push(tiles); board.appendChild(row);
 }
 
-const KB = ["QWERTYUIOP","ASDFGHJKL","¤ZXCVBNM⌫"];
+const KB = ["QWERTYUIOP","ASDFGHJKL","ENTERZXCVBNM⌫"];
 const kb = document.getElementById("kb");
 KB.forEach(line=>{
-  const kr = document.createElement("div"); kr.className="krow";
-  [...line].forEach(ch=>{
-    const b = document.createElement("button");
-    b.className = "key"; b.type = "button";
-    b.dataset.k = ch === "¤" ? "ENTER" : ch === "⌫" ? "DEL" : ch;
-    b.textContent = ch === "¤" ? "↵" : ch;
-    if(ch === "¤" || ch === "⌫") b.classList.add("wide");
+  const kr=document.createElement("div"); kr.className="krow";
+  const chars=[...line];
+  let i=0;
+  while(i<chars.length){
+    let label, d, wide=false;
+    if(line.startsWith("ENTER") && i < 5){ label="enter"; d="ENTER"; wide=true; i=5; }
+    else if(chars[i] === "⌫"){ label="⌫"; d="DEL"; wide=true; i++; }
+    else { label=chars[i]; d=chars[i]; i++; }
+    const b=document.createElement("button");
+    b.type="button"; b.className="key"+(wide?" wide":"");
+    b.dataset.k = d; b.textContent = label;
     kr.appendChild(b);
-  });
+  }
   kb.appendChild(kr);
 });
 
-function paint(){
-  rows[cur].forEach((t,i)=>{ t.textContent = (buff[i]||"").toUpperCase(); t.classList.toggle("filled", !!buff[i]); });
-}
-let buff = "";
-function push(ch){
-  if(done) return;
-  if(ch === "DEL"){ buff = buff.slice(0,-1); paint(); return; }
-  if(ch === "ENTER"){ submit(); return; }
-  if(/^[A-Z]$/.test(ch) && buff.length < LEN){ buff += ch; paint(); }
+const toastEl = document.getElementById("toast");
+let toastTimer;
+function toast(msg, ms=1300){
+  toastEl.textContent = msg; toastEl.classList.add("on");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.classList.remove("on"), ms);
 }
 
-function score(guess){
-  const out = Array(LEN).fill("no");
-  const pool = {};
-  [...ANSWER].forEach((c,i)=>{ if(guess[i] !== c){ pool[c] = (pool[c]||0)+1; } });
-  for(let i=0;i<LEN;i++){ if(guess[i] === ANSWER[i]) out[i] = "ok"; }
+function paint(){
+  rows[cur].forEach((t,i)=>{
+    const ch=(buff[i]||"").toUpperCase();
+    t.textContent=ch; t.classList.toggle("filled", !!ch);
+    t.classList.remove("g","y","x");
+  });
+}
+
+function score(g){
+  const out=Array(LEN).fill("x"), pool={};
+  [...ANSWER].forEach((c,i)=>{ if(g[i]!==c) pool[c]=(pool[c]||0)+1; });
+  for(let i=0;i<LEN;i++) if(g[i]===ANSWER[i]) out[i]="g";
   for(let i=0;i<LEN;i++){
-    if(out[i] === "ok") continue;
-    if(pool[guess[i]] > 0){ out[i] = "mid"; pool[guess[i]]--; }
+    if(out[i]==="g") continue;
+    if(pool[g[i]]>0){ out[i]="y"; pool[g[i]]--; }
   }
   return out;
 }
 
+function push(k){
+  if(done) return;
+  if(k==="DEL"){ buff=buff.slice(0,-1); paint(); return; }
+  if(k==="ENTER"){ submit(); return; }
+  if(/^[A-Z]$/.test(k) && buff.length < LEN){ buff+=k; paint(); }
+}
+
 function submit(){
-  if(buff.length < LEN){
-    document.getElementById("msg").textContent = "six letters.";
-    grid.classList.add("shake"); setTimeout(()=>grid.classList.remove("shake"),320);
-    return;
-  }
-  const guess = buff;
-  const res = score(guess);
-  guesses.push(guess);
-  res.forEach((st,i)=>{
-    const t = rows[cur][i];
-    t.classList.add("pop");
-    setTimeout(()=>{ t.classList.replace("filled", st) || t.classList.add(st); }, i*90);
+  if(buff.length < LEN){ toast("Not enough letters"); board.classList.add("shake"); setTimeout(()=>board.classList.remove("shake"),320); return; }
+  const g=buff, sc=score(g);
+  guesses.push(g);
+  sc.forEach((st,i)=>{
+    const t=rows[cur][i];
+    setTimeout(()=>{ t.classList.add("rev"); }, i*120);
+    setTimeout(()=>{ t.classList.remove("filled"); t.classList.add(st); }, i*120+250);
   });
-  // keyboard hints
-  res.forEach((st,i)=>{
-    const key = [...document.querySelectorAll(".key")].find(b=>b.dataset.k === guess[i]);
-    if(!key) return;
-    const wide = (key.dataset.k === "ENTER" || key.dataset.k === "DEL") ? "wide " : "";
-    if(st === "ok") key.className = "key " + wide + "ok";
-    else if(st === "mid" && !key.classList.contains("ok")) key.className = "key " + wide + "mid";
-    else if(st === "no" && !key.classList.contains("ok") && !key.classList.contains("mid")) key.className = "key " + wide + "no";
+  const keys=[...document.querySelectorAll(".key")];
+  sc.forEach((st,i)=>{
+    const k = keys.find(b=>b.dataset.k===g[i]); if(!k) return;
+    const wide = k.classList.contains("wide") ? " wide" : "";
+    if(st==="g") k.className = "key"+wide+" g";
+    else if(st==="y" && !k.classList.contains("g")) k.className = "key"+wide+" y";
+    else if(st==="x" && !k.classList.contains("g") && !k.classList.contains("y")) k.className = "key"+wide+" x";
   });
-  document.getElementById("msg").textContent = "";
-  const won = guess === ANSWER;
-  const last = cur === MAX - 1;
-  buff = "";
+
+  const won = g === ANSWER, last = cur === MAX-1;
+  buff="";
   setTimeout(()=>{
-    if(won){ finish(true); }
-    else if(last){ finish(false); }
-    else { cur++; paint(); }
-  }, 600);
+    if(won){
+      toast("Genius", 1500);
+      finish(true);
+    } else if(last){
+      finish(false);
+    } else {
+      cur++; paint();
+    }
+  }, LEN*120+400);
 }
 
 function finish(won){
   done = true;
-  const out = document.getElementById("out");
-  document.getElementById("outword").textContent = won ? "you got it." : "it was " + ANSWER.toLowerCase() + ".";
-  document.getElementById("outgo").textContent = won ? "Go there. It's the last one." : "Go there anyway. It's the last one.";
-  out.classList.add("show");
-  out.scrollIntoView({behavior:"smooth",block:"center"});
+  const end=document.getElementById("end");
+  document.getElementById("endw").textContent = won ? ANSWER : "it was " + ANSWER;
+  document.getElementById("endg").textContent = "The last stop. Go.";
+  end.classList.add("on");
+  end.scrollIntoView({behavior:"smooth",block:"center"});
 }
 
-document.getElementById("kb").addEventListener("click", e=>{
-  const b = e.target.closest(".key"); if(b) push(b.dataset.k);
-});
+kb.addEventListener("click", e=>{ const b=e.target.closest(".key"); if(b) push(b.dataset.k); });
 window.addEventListener("keydown", e=>{
-  if(e.key === "Enter") push("ENTER");
-  else if(e.key === "Backspace") push("DEL");
+  if(e.key==="Enter") push("ENTER");
+  else if(e.key==="Backspace") push("DEL");
   else push(e.key.toUpperCase());
 });
 paint();
