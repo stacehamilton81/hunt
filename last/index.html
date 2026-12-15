@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Wordle</title>
 <style>
   :root{
@@ -11,23 +11,26 @@
     --key:#d3d6da; --keyink:#1a1a1b;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
   body{background:var(--bg);color:var(--ink);
        font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
-       display:flex;flex-direction:column;align-items:center;min-height:100vh;
        user-select:none;touch-action:manipulation}
+  /* fixed design canvas (390 x 720) that is scaled to fit any screen */
+  #stage{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+  #app{position:absolute;left:50%;top:50%;width:390px;height:720px;
+       transform:translate(-50%,-50%) scale(1);transform-origin:center center;
+       display:flex;flex-direction:column}
   header{width:100%;border-bottom:1px solid var(--line);
-         display:flex;align-items:center;justify-content:center;position:relative;
-         height:49px;flex:0 0 auto}
+         display:flex;align-items:center;justify-content:center;height:49px;flex:0 0 auto}
   header h1{font-size:30px;font-weight:700;letter-spacing:.02em;margin:0;
             font-family:Georgia,"Times New Roman",serif}
-  main{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-       gap:14px;padding:12px 0 8px;width:100%;max-width:500px}
-  #board{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;padding-top:6px}
+  main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;
+       justify-content:space-between;gap:10px;padding:10px 0 10px;width:100%}
+  #board{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;width:330px}
   .row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-  .tile{width:clamp(48px,15.5vw,62px);height:clamp(48px,15.5vw,62px);
-        border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
-        font-size:clamp(26px,8vw,32px);font-weight:700;text-transform:uppercase;
+  .tile{width:62px;height:62px;border:2px solid var(--line);
+        display:flex;align-items:center;justify-content:center;
+        font-size:32px;font-weight:700;text-transform:uppercase;
         background:#fff;color:#fff;line-height:1}
   .tile.filled{border-color:#878a8c;color:var(--ink);animation:tpop .1s ease}
   @keyframes tpop{50%{transform:scale(1.08)}}
@@ -38,12 +41,12 @@
   .tile.x{background:var(--gray);border-color:var(--gray)}
   .shake{animation:sh .3s}
   @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-  #kb{width:100%;padding:0 6px 4px;display:flex;flex-direction:column;gap:6px}
+  #kb{width:100%;padding:0 6px;display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
   .krow{display:flex;justify-content:center;gap:5px}
-  .key{flex:1 1 0;min-width:0;height:58px;border:0;border-radius:4px;background:var(--key);color:var(--keyink);
-       font:700 13px/1 "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;cursor:pointer;
-       display:flex;align-items:center;justify-content:center;padding:0}
-  .key.wide{flex:1.5 1 0;font-size:11px;letter-spacing:.02em}
+  .key{flex:1 1 0;min-width:0;height:56px;border:0;border-radius:4px;background:var(--key);color:var(--keyink);
+       font:700 12.5px/1 "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;cursor:pointer;
+       display:flex;align-items:center;justify-content:center;padding:0;letter-spacing:0}
+  .key.wide{flex:1.5 1 0;font-size:10px}
   .key.g{background:var(--green);color:#fff}
   .key.y{background:var(--yellow);color:#fff}
   .key.x{background:var(--gray);color:#fff}
@@ -52,20 +55,23 @@
          padding:10px 16px;border-radius:4px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;
          transition:opacity .15s,transform .15s;z-index:10}
   #toast.on{opacity:1;transform:translate(-50%,0)}
-  #end{display:none;text-align:center;margin-top:16px;padding:0 16px}
+  #end{display:none;text-align:center;padding:0 16px}
   #end.on{display:block}
   #end .w{font-size:22px;font-weight:700;letter-spacing:.14em}
-  #end .g{margin-top:6px;font-size:14px;color:#555}
-  @media (max-width:360px){ .key{height:48px;font-size:11px} }
+  #end .g{margin-top:4px;font-size:14px;color:#555}
 </style>
 </head>
 <body>
-<header><h1>Wordle</h1></header>
-<main>
-  <div id="board" aria-label="wordle board"></div>
-  <div id="end"><div class="w" id="endw"></div><div class="g" id="endg"></div></div>
-  <div id="kb"></div>
-</main>
+<div id="stage">
+  <div id="app">
+    <header><h1>Wordle</h1></header>
+    <main>
+      <div id="board" aria-label="wordle board"></div>
+      <div id="end"><div class="w" id="endw"></div><div class="g" id="endg"></div></div>
+      <div id="kb"></div>
+    </main>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -173,7 +179,6 @@ function finish(won){
   document.getElementById("endw").textContent = won ? ANSWER : "it was " + ANSWER;
   document.getElementById("endg").textContent = "The last stop. Go.";
   end.classList.add("on");
-  end.scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 kb.addEventListener("click", e=>{ const b=e.target.closest(".key"); if(b) push(b.dataset.k); });
@@ -182,6 +187,19 @@ window.addEventListener("keydown", e=>{
   else if(e.key==="Backspace") push("DEL");
   else push(e.key.toUpperCase());
 });
+
+/* -- fit the 390x720 canvas to whatever screen we're on -- */
+const app = document.getElementById("app");
+function fit(){
+  const vw = document.documentElement.clientWidth;
+  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+  const s = Math.min(vw/390, vh/720, 1.5);
+  app.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+}
+window.addEventListener("resize", fit);
+window.addEventListener("orientationchange", ()=>setTimeout(fit,150));
+if(window.visualViewport) window.visualViewport.addEventListener("resize", fit);
+fit();
 paint();
 </script>
 </body>
