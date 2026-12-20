@@ -43,25 +43,25 @@
 <body>
 <div class="wrap">
   <h1>Next <span>Stop</span></h1>
-  <p class="sub">Two questions. Two answers. One grade.</p>
+  <p class="sub">Two questions. Two numbers. One sign.</p>
 
   <div class="q" id="q1">
     <div class="n">01</div>
-    <p><b>Tame Impala</b> — take <b>track 5</b> of <b>album #3</b>. What's its <b>2nd letter</b>?</p>
-    <div class="row"><input id="a1" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="one letter"><button data-k="1">LOCK</button></div>
+    <p><b>Tame Impala</b> — which <b>track number</b> is <b>"Feels Like We Only Go Backwards"</b> on <b>album #2</b>?</p>
+    <div class="row"><input id="a1" autocomplete="off" inputmode="numeric" placeholder="number"><button data-k="1">LOCK</button></div>
     <div class="msg" id="m1"></div>
   </div>
 
   <div class="q" id="q2">
     <div class="n">02</div>
-    <p><b>Scenic Route to Alaska</b> — how many tracks on their <b>2011 debut EP</b>?</p>
+    <p><b>Scenic Route to Alaska</b> — how many <b>people</b> are in the band?</p>
     <div class="row"><input id="a2" autocomplete="off" inputmode="numeric" placeholder="number"><button data-k="2">LOCK</button></div>
     <div class="msg" id="m2"></div>
   </div>
 
   <div id="final">
-    <div class="big" id="grade">V6</div>
-    <div class="go">Take it to the kitchen.</div>
+    <div class="big" id="grade">??</div>
+    <div class="go">Take it to the end of the driveway.</div>
     <div class="hint">You'll know it when you see it.</div>
   </div>
 </div>
@@ -69,11 +69,11 @@
 <script>
 // sha-256 of the correct answers (lowercased, trimmed) — view-source gives you nothing useful
 const H = {
-  "1": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080", // v
-  "2": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683"  // 6
+  "1": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451", // 7
+  "2": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"  // 3
 };
 const got = {};
-const grade = { "1": "V", "2": "6" };
+const grade = { "1": "7", "2": "3" };
 
 async function sha256(s){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
